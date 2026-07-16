@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "On-brand, terminologically-consistent, multilingual content for AI coding assistants.",
-    "version": "v1.2.0-rc6-13-g9c8e061e1"
+    "version": "1.2.0-rc11"
   },
   "plugins": [
     {

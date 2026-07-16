@@ -1,6 +1,6 @@
 {
   "name": "kapi",
-  "version": "v1.2.0-rc6-13-g9c8e061e1",
+  "version": "1.2.0-rc11",
   "description": "Keep your AI coding assistant on-brand and terminologically consistent, and publish content in every language and format. One kapi skill driving the local CLI; bowrain is one option for cloud governance.",
   "author": {
     "name": "neokapi",
