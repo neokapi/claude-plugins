@@ -1,8 +1,8 @@
 # neokapi-plugins — Claude Code marketplace
 
 The Claude Code plugin marketplace for [neokapi](https://github.com/neokapi/neokapi):
-keep your AI coding assistant on-brand and terminologically consistent, and
-publish content in every language and format.
+give your AI coding assistant the terms, voice and rules your project goes by,
+check every edit against them, and publish content in every language and format.
 
 ## Install
 
@@ -23,26 +23,43 @@ alongside the plugin so the skill matches your installed command surface.
 ### `kapi`
 
 One `kapi` Agent Skill — a router `SKILL.md` that loads the relevant reference on
-demand (progressive disclosure) — plus two Claude Code hooks. It covers the loop
-**know-brand → author → check → fix → publish**:
+demand (progressive disclosure) — plus three Claude Code hooks. It covers the loop
+**know the context → author → check → fix → publish**:
 
+- **Discover & refresh the context** — draft a project's voice profile and
+  terminology from the repository it already has, then, when the material moves,
+  propose the delta as a change-set the user approves before anything is written.
 - **Author & edit** — read a document's blocks (`kapi inspect`), rewrite them, and
   write them back faithfully (`kapi apply`) in any format your editor can't open
   (Word, PowerPoint, JSON, XLIFF); no second model.
-- **Brand voice** — load a voice guide, score a draft (0–100 + findings), fix what
-  drifts; brand vocabulary and terminology enforced at the gate.
-- **Localize** — translate, enforce terminology, and round-trip into other
-  languages and formats.
+- **Voice profile** — follow the voice and the rules kapi writes into the
+  project's `AGENTS.md` and `CLAUDE.md`, score a draft (0–100 + findings), fix
+  what drifts; the project's terms enforced at the gate.
+- **Grow the context** — record the names and corrections met while working
+  (`kapi context note`) as suggestions a person reviews.
+- **Translate & publish** — translate, enforce terminology, and round-trip into
+  other languages and formats.
 - **i18n setup** — add i18n to a project.
 
-The hooks (`plugins/kapi/hooks/hooks.json`), both scoped to the `.kapi` project in
-the session's working directory and both **fail-open** (outside a project, or if
+The hooks (`plugins/kapi/hooks/hooks.json`), all scoped to the `.kapi` project in
+the session's working directory and all **fail-open** (outside a project, or if
 they cannot run, the assistant proceeds normally):
 
+- **`PostToolUse` (Edit/Write/MultiEdit) → `kapi hook post-edit`.** After each
+  edit, it runs `kapi check` on the one file the edit wrote. A failing finding
+  (a name, a spelling, a word rule) comes back to the assistant beside the
+  edit's result, with the fix when the rule names one, so the assistant
+  corrects the file before it reports done. Files outside the project, files
+  the project does not read and generated targets are left alone. Each run is
+  recorded in the project's log under the session.
+
 - **`Stop` → `kapi hook stop`.** When the assistant tries to finish, it runs the
-  project's `kapi check --ship` gates — brand voice, terminology, translation QA —
+  project's `kapi check --ship` gates (voice, terminology, translation checks)
   and, if a gate is failing, keeps the assistant working with the findings to fix.
   The skill makes the check loop the default; this hook makes it a guarantee.
+  Each run is recorded in the project's log (`kapi context log`) under the
+  session, and a finding one run of either hook reports and the next run on
+  the same file no longer finds counts as caught.
 - **`PreToolUse` (Edit/Write/MultiEdit) → `kapi hook pre-edit`.** Denies direct
   hand-edits to files the project *generates* as translation targets (a
   `kapi merge` output), steering the change through the source + round-trip
@@ -52,6 +69,6 @@ they cannot run, the assistant proceeds normally):
 
 This marketplace is **generated** from the [neokapi
 monorepo](https://github.com/neokapi/neokapi): the skill source of truth lives in
-`cli/skills/data`, is embedded in the `kapi` binary, exported into the bundle
+`host/skills/data`, is embedded in the `kapi` binary, exported into the bundle
 (`make plugin-bundle`), and published here (`make publish-plugin`). Edit the skill
 in the monorepo, not here.
