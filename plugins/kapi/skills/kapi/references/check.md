@@ -9,6 +9,10 @@ again.
 kapi check content/en/page.json --json
 ```
 
+Read the `--json` report. The text output of a long report is a summary for a
+person: the counts, the first 50 findings and one line per repeated warning.
+`--all` prints every line of text.
+
 Over MCP the same two questions are `check_file` (a file on disk) and
 `check_text` (a draft, with `context_path` naming the destination it is written
 for, so the draft is checked as that destination's content).
@@ -81,6 +85,13 @@ among them (a link, bold, a placeholder) that a plain-text replacement would
 delete, or it sits in the file of a translation. Read the block, write the
 edit with the codes kept, and send it as your own `replace_text`.
 
+A `links.wrong-address` finding is about a translation whose link or picture is
+the one of the same words in another place, `metadata.other_file`. It never
+fails. `suggestion` is the address its own source has. Read both sentences, and
+when the address is wrong, send a `set_attribute` on the translation's edition
+(`"edition": "nb"` in `at`) with the code in `metadata.code`, the attribute
+`href` for a link or `src` for a picture, and the address as its value.
+
 Unsupported semantic guidance still needs review against the retrieved context:
 a passing verdict covers only the checks that ran. If the same finding persists or
 contradicts the governing guidance, report the unresolved issue rather than
@@ -120,8 +131,14 @@ continue:
 
 - `checker_invalid`: a kapi checker is broken, and nothing the run reported can
   be trusted. Stop and report it.
-- `nothing_to_check`: the change touched no content.
+- `nothing_to_check`: the change touched no content, or kapi found no text it
+  can read in the file, such as a presentation made of pictures. `did_not_run`
+  names such a file. Tell the person that its content was not checked.
 - `content_not_checked`: content was left unchecked, and `did_not_run` names it.
+
+A pass covers the files kapi found text in. `target.no_content` lists the
+others, and with `--ship` each gate's `coverage.no_content` does. Name them when
+you report the result.
 
 ## Warnings
 
@@ -150,7 +167,7 @@ kapi check --ship --json
 ```
 
 The ship gate adds the project's release policy: the voice gate, which fails
-on a failing finding and reports the compliance score, and, where the recipe
+on a failing finding and reports the compliance score, and, where `kapi.yaml`
 declares one, the translation-coverage bar in `ship_gate:`. See [project.md](project.md) and
 [translate.md](translate.md).
 

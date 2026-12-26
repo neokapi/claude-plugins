@@ -13,7 +13,7 @@ YAML (`--profile-file`), or the local store (`--profile`). List options with
 `technical-docs`, `marketing-blog`, `customer-support`.
 
 **Inside a project, the profile is part of the context; don't pass a flag.** When
-the project binds a voice profile (a `defaults.voice` recipe entry, or a profile
+the project binds a voice profile (`defaults.voice` in `kapi.yaml`, or a profile
 the store holds under a profile's own name), run `kapi voice check
 <file>` and `kapi context <file>` with **no**
 `--profile`/`--profile-file`/`--pack`: kapi resolves the project's voice. Pass a
@@ -39,7 +39,7 @@ Fill in `voice.yaml` from whatever signal is available:
   emails, docs): derive tone and word choices, and turn weak→strong pairs into
   `examples` (before / after).
 - **A website** the user links: fetch a page or two (your web tool, or `curl`),
-  read the live copy, and capture its voice. For a saved page, `kapi stats
+  read the live copy, and capture its voice. For a saved page, `kapi inspect --stats
   page.html` / `kapi extract` pulls the text to analyze.
 
 Keep it concrete: 2–4 personality adjectives, a handful of words to avoid with
@@ -80,7 +80,7 @@ kapi voice show --profile-file voice.yaml    # confirm it renders as intended
 echo "We utilize synergies." | kapi voice check --json
 ```
 
-Bind the id it printed under `defaults.voice.profile` in the recipe. The scratch
+Bind the id it printed under `defaults.voice.profile` in `kapi.yaml`. The scratch
 `voice.yaml` has done its job; from then on **`kapi voice edit`** is how the
 profile changes. It opens the stored profile in the user's editor as the same
 YAML, validates what they save, and reads it back as one recorded change. The
@@ -107,8 +107,9 @@ Apply the tone and style; follow the **Say this, not that** list (the terms in
 force, never the forbidden or competitor ones). Then draft, and check the
 result.
 
-Inside a project, the rules for each folder are in kapi's section of the
-`AGENTS.md` and `CLAUDE.md` there. For the full answer, name the file you are
+Inside a project, the rules are in `.kapi/rules.md`, which `AGENTS.md` and
+`CLAUDE.md` load, and each folder's own rules are in
+`.claude/rules/kapi-<folder>.md`. For the full answer, name the file you are
 about to edit: `kapi context <file>` answers for that file's own content. Before writing a comment, in a Go file or
 any other, ask `kapi context <file> --comments`: it answers for the point
 the comments sit at and lists the comment limits in force there under "Code
